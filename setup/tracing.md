@@ -12,6 +12,27 @@ Save evidence promptly: the AI reviewer cannot open links and traces are not per
 Only enable tracing in the isolated course workspace: plugins upload conversation and
 tool-call content. Do not enable it in a private working conversation.
 
+### LangSmith region
+
+Both plugins send traces to the default region, `https://api.smith.langchain.com`,
+unless you set an endpoint. Before your first run, check the web address you use to
+open LangSmith and set the matching API URL
+([regions](https://docs.langchain.com/langsmith/cloud)):
+
+| LangSmith address | API URL to set |
+|-------------------|----------------|
+| `smith.langchain.com` | none, the default |
+| `eu.smith.langchain.com` | `https://eu.api.smith.langchain.com` |
+| `apac.smith.langchain.com` | `https://apac.api.smith.langchain.com` |
+| `aws.smith.langchain.com` | `https://aws.api.smith.langchain.com` |
+| `azure.smith.langchain.com` | `https://azure.api.smith.langchain.com` |
+
+Set it as `LANGSMITH_CODEX_ENDPOINT` for Codex or `LANGSMITH_ENDPOINT` (no `CC_`
+prefix) for Claude Code, next to the other variables, then start a new session. In
+`.codex/langsmith.json` (Codex Desktop) the same setting is the `api_url` key. A wrong
+endpoint shows up as no traces or a "tracing is paused" notice, and the plugin log
+shows HTTP 403.
+
 ### Codex CLI (LangSmith)
 
 Requirements: **Codex CLI 0.153.4+**, **Node.js 22+ on Windows/Linux** (the macOS plugin includes its runtime), and enabled/trusted synchronous
@@ -35,7 +56,7 @@ not trust them. After first-time hook trust, restart the CLI as described by the
 In the shell that starts Codex, set `TRACE_TO_LANGSMITH=true`,
 `LANGSMITH_CODEX_API_KEY`, `LANGSMITH_CODEX_PROJECT=python-pr-review-agent`, and
 `LANGSMITH_CODEX_METADATA` with case, actual PR number, tool and head SHA.
-For EU accounts set `LANGSMITH_CODEX_ENDPOINT=https://eu.api.smith.langchain.com`.
+In any other region, also set `LANGSMITH_CODEX_ENDPOINT` (see LangSmith region above).
 The plugin also supports ignored `.codex/langsmith.json`; never commit API keys there.
 
 ### Codex Desktop (LangSmith, optional)
@@ -84,11 +105,10 @@ with Node.js 20+ on Windows/Linux (the macOS plugin includes its runtime) and th
 Set `TRACE_TO_LANGSMITH=true`, `CC_LANGSMITH_API_KEY`,
 `CC_LANGSMITH_PROJECT=python-pr-review-agent` and `CC_LANGSMITH_METADATA` in the launching
 shell or ignored `.claude/settings.local.json`.
-For EU routing use the documented replica configuration: `CC_LANGSMITH_RUNS_ENDPOINTS`
-is a JSON array with one object containing `apiUrl: "https://eu.api.smith.langchain.com"`,
-your `apiKey` and `projectName: "python-pr-review-agent"`. This overrides other destination
-settings; keep the entire value local. Do not assume generic `LANGSMITH_ENDPOINT`
-controls this plugin. Use the installed plugin's documented redaction settings.
+In any other region, also set `LANGSMITH_ENDPOINT` (see LangSmith region above).
+Leave `CC_LANGSMITH_RUNS_ENDPOINTS` unset: while it is set, the plugin sends traces
+only to the servers it lists.
+Use the installed plugin's documented redaction settings.
 
 ## Langfuse
 
